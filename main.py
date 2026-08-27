@@ -18,14 +18,14 @@ class Candidatura(BaseModel):
 conexao = sqlite3.connect("jobtrack.db")
 
 conexao.execute("""
-CREATE TABLE IF NOT EXISTS applications (
+CREATE TABLE IF NOT EXISTS candidaturas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    company TEXT NOT NULL,
-    position TEXT NOT NULL,
+    empresa TEXT NOT NULL,
+    vaga TEXT NOT NULL,
     status TEXT NOT NULL,
-    technologies TEXT,
+    tecnologias TEXT,
     link TEXT,
-    notes TEXT
+    observacoes TEXT
 )
 """)
 
@@ -35,7 +35,7 @@ conexao.close()
 
 @app.get("/")
 def inicio():
-    return {"message": "JobTrack funcionando!"}
+    return {"mensagem": "JobTrack funcionando!"}
 
 
 @app.get("/applications")
@@ -44,7 +44,7 @@ def listar_candidaturas():
     conexao.row_factory = sqlite3.Row
 
     dados = conexao.execute(
-        "SELECT * FROM applications ORDER BY id DESC"
+        "SELECT * FROM candidaturas ORDER BY id DESC"
     ).fetchall()
 
     conexao.close()
@@ -57,8 +57,8 @@ def adicionar_candidatura(candidatura: Candidatura):
     conexao = sqlite3.connect("jobtrack.db")
 
     cursor = conexao.execute("""
-        INSERT INTO applications
-        (company, position, status, technologies, link, notes)
+        INSERT INTO candidaturas
+        (empresa, vaga, status, tecnologias, link, observacoes)
         VALUES (?, ?, ?, ?, ?, ?)
     """, (
         candidatura.empresa,
@@ -77,7 +77,7 @@ def adicionar_candidatura(candidatura: Candidatura):
 
     return {
         "id": novo_id,
-        "message": "Candidatura adicionada!"
+        "mensagem": "Candidatura adicionada!"
     }
 
 
@@ -86,11 +86,11 @@ def deletar_candidatura(id: int):
     conexao = sqlite3.connect("jobtrack.db")
 
     conexao.execute(
-        "DELETE FROM applications WHERE id = ?",
+        "DELETE FROM candidaturas WHERE id = ?",
         (id,)
     )
 
     conexao.commit()
     conexao.close()
 
-    return {"message": "Candidatura deletada!"}
+    return {"mensagem": "Candidatura deletada!"}
